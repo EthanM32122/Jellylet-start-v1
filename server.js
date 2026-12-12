@@ -96,7 +96,7 @@ if (OWNER_PASSWORD) {
     initial.users.push(owner);
   } else {
     owner.role = 'owner';
-    if (!owner.passwordHash || owner.passwordHash.startsWith('legacy:')) owner.passwordHash = hashPassword(OWNER_PASSWORD);
+    owner.passwordHash = hashPassword(OWNER_PASSWORD);
   }
   writeData(initial);
 } else {
