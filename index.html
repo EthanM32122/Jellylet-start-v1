@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jellylet</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Titan+One&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="fall-layer" id="fall-layer" aria-hidden="true"></div>
+
+  <div class="page">
+    <header class="topbar">
+      <img src="logo.png" alt="Jellylet logo" class="logo-img" onerror="this.src='BreakfastPack.webp'" />
+      <h1>Jellylet</h1>
+    </header>
+
+    <main class="hero">
+      <div>
+        <h1>Open packs. Collect blooks.</h1>
+        <p>
+          Jellylet is a Blooket-style game made by Ethan32 and our staff, including JJcuber.
+          More updates are coming soon.
+        </p>
+        <div class="actions">
+          <button type="button" class="btn-register" onclick="location.href='register.html'">Register</button>
+          <button type="button" class="btn-login" onclick="location.href='login.html'">Login</button>
+        </div>
+      </div>
+
+      <div class="hero-jelly" aria-hidden="true">
+        <img src="logo.png" alt="" onerror="this.src='BreakfastPack.webp'" />
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function spawnFallingBlooks() {
+      const layer = document.getElementById("fall-layer");
+      if (!layer) return;
+      const srcs = ["logo.png", "BreakfastPack.webp"];
+      const count = 10;
+      for (let i = 0; i < count; i++) {
+        const img = document.createElement("img");
+        img.className = "fall-blook";
+        img.src = srcs[i % srcs.length];
+        img.alt = "";
+        img.style.left = Math.random() * 92 + "%";
+        img.style.animationDuration = 8 + Math.random() * 8 + "s";
+        img.style.animationDelay = Math.random() * 6 + "s";
+        img.style.width = 40 + Math.random() * 40 + "px";
+        img.onerror = function () { this.style.display = "none"; };
+        layer.appendChild(img);
+      }
+    })();
+  </script>
+</body>
+</html>

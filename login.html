@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Jellylet</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800&family=Titan+One&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="fall-layer" id="fall-layer" aria-hidden="true"></div>
+  <div class="page">
+    <header class="topbar">
+      <a href="index.html"><img src="logo.png" alt="Jellylet logo" class="logo-img" onerror="this.src='BreakfastPack.webp'" /></a>
+      <h1>Jellylet</h1>
+    </header>
+    <div class="auth-card">
+      <h1>Login</h1>
+      <label for="username">Username</label>
+      <input id="username" type="text" placeholder="Username" autocomplete="username" />
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Password" autocomplete="current-password" />
+      <button type="button" class="btn" onclick="login()">Login</button>
+      <a href="register.html">Need an account? Register</a>
+    </div>
+  </div>
+  <script>
+    function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      if (!username || !password) { alert("Please fill in all fields"); return; }
+      const accounts = JSON.parse(localStorage.getItem("accounts") || "[]");
+      const user = accounts.find((u) => u.username === username && u.password === password);
+      if (!user) { alert("Wrong username or password"); return; }
+      localStorage.setItem("currentUser", username);
+      location.href = "dashboard.html";
+    }
+    (function () {
+      const layer = document.getElementById("fall-layer");
+      if (!layer) return;
+      const srcs = ["logo.png", "BreakfastPack.webp"];
+      for (let i = 0; i < 10; i++) {
+        const img = document.createElement("img");
+        img.className = "fall-blook";
+        img.src = srcs[i % srcs.length];
+        img.alt = "";
+        img.style.left = Math.random() * 92 + "%";
+        img.style.animationDuration = 7 + Math.random() * 7 + "s";
+        img.style.animationDelay = Math.random() * 5 + "s";
+        img.style.width = 40 + Math.random() * 40 + "px";
+        img.onerror = function () { this.style.display = "none"; };
+        layer.appendChild(img);
+      }
+    })();
+  </script>
+</body>
+</html>
