@@ -338,7 +338,9 @@
       fetch("/api/my-blooks", { credentials: "same-origin" }).then(r => r.ok ? r.json() : null).then(data => {
         if (!data || !Array.isArray(data.blooks) || !data.blooks.length) return;
         const custom = data.blooks.map(b => ({ name: b.name, rarity: RARITIES[b.rarity] ? b.rarity : "custom", img: b.imageUrl || "", fit: "contain", clear: true }));
-        custom.forEach(b => { owned[b.name] = (Number(owned[b.name]) || 0) + 1; });
+        const customCounts = {};
+        custom.forEach(b => { customCounts[b.name] = (customCounts[b.name] || 0) + 1; });
+        Object.keys(customCounts).forEach(name => { owned[name] = Math.max(Number(owned[name]) || 0, customCounts[name]); });
         PACKS.push({ id: "owner-custom", name: "Custom Blooks", blooks: custom });
         save();
       }).catch(() => {});
