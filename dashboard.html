@@ -423,15 +423,14 @@
 
       const pfp = el("div", "pfp");
       pfp.style.setProperty("--ring", equipped ? RARITIES[equipped.rarity] : userColor);
-      const img = new Image();
-      img.alt = "Your profile picture";
+      // Leave the profile picture empty until the player equips a Blook.
       if (equipped && equipped.img) {
+        const img = new Image();
+        img.alt = "Your profile picture";
         img.src = equipped.img;
         if (equipped.fit) { img.className = "contain"; if (!equipped.clear) pfp.style.background = "#fff"; }
-      } else {
-        img.src = JELLY_LOGO;
+        pfp.appendChild(img);
       }
-      pfp.appendChild(img);
       // New accounts keep the Jellylet logo until the player equips a Blook.
 
       const who = el("div", "who");
