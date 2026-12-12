@@ -87,6 +87,7 @@
         <a href="chat.html">Chat</a>
         <a href="wheel.html">Wheel</a>
         <a href="credits.html">Credits</a>
+        <a href="settings.html">Settings</a>
         <a href="index.html" class="logout" onclick="localStorage.removeItem('currentUser')">Logout</a>
       </nav>
     </aside>
@@ -168,7 +169,8 @@
         legendary: { color: "#ffa51f", sell: 80 },
         chroma:    { color: "#6ef3ff", sell: 200 },
         mystical:  { color: "#a855f7", sell: 600 },
-        unique:    { color: "#14b8a6", sell: 2000 }
+        unique:    { color: "#14b8a6", sell: 2000 },
+        custom:    { color: "#ff77d7", sell: 0 }
       };
 
       // Real art, embedded so no image folders are needed.
@@ -331,6 +333,15 @@
         if (equipped) localStorage.setItem(PFP_KEY, equipped); else localStorage.removeItem(PFP_KEY);
         render();
       }
+      
+      // Add custom Blooks granted by the owner to this account's collection.
+      fetch("/api/my-blooks", { credentials: "same-origin" }).then(r => r.ok ? r.json() : null).then(data => {
+        if (!data || !Array.isArray(data.blooks) || !data.blooks.length) return;
+        const custom = data.blooks.map(b => ({ name: b.name, rarity: RARITIES[b.rarity] ? b.rarity : "custom", img: b.imageUrl || "", fit: "contain", clear: true }));
+        custom.forEach(b => { owned[b.name] = (Number(owned[b.name]) || 0) + 1; });
+        PACKS.push({ id: "owner-custom", name: "Custom Blooks", blooks: custom });
+        save();
+      }).catch(() => {});
 
       /* ---------- Helpers ---------- */
       const $ = id => document.getElementById(id);
