@@ -8,6 +8,7 @@ const DATA_FILE = path.join(__dirname, 'accounts.json');
 const PORT = process.env.PORT || 3000;
 const OWNER_USERNAME = String(process.env.OWNER_USERNAME || 'Ethan32').trim();
 const OWNER_PASSWORD = process.env.OWNER_PASSWORD || '';
+const ADMIN_USERNAMES = String(process.env.ADMIN_USERNAMES || 'EthanM32').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 const sessions = new Map();
 
 app.disable('x-powered-by');
@@ -75,6 +76,11 @@ function requireAuth(req, res, next) {
   req.user = user;
   next();
 }
+function requireAdmin(req, res, next) {
+  if (!req.user || !['admin', 'owner'].includes(req.user.role))
+    return res.status(403).json({ message: 'Admin permission required.' });
+  next();
+}
 function requireOwner(req, res, next) {
   if (!req.user || req.user.role !== 'owner' || req.user.username.toLowerCase() !== OWNER_USERNAME.toLowerCase())
     return res.status(403).json({ message: 'Owner permission required.' });
@@ -102,6 +108,11 @@ if (OWNER_PASSWORD) {
 } else {
   console.warn('OWNER_PASSWORD is not set. Configure it in your host environment before using owner/admin tools.');
 }
+// Promote configured admin accounts whenever the server starts; the owner remains separate.
+for (const user of initial.users) {
+  if (ADMIN_USERNAMES.includes(String(user.username).toLowerCase()) && user.role !== 'owner') user.role = 'admin';
+}
+writeData(initial);
 
 app.post('/api/register', (req, res) => {
   const username = cleanText(req.body.username, 20);
@@ -111,7 +122,7 @@ app.post('/api/register', (req, res) => {
   if (username.toLowerCase() === OWNER_USERNAME.toLowerCase()) return res.status(409).json({ message: 'That username is reserved.' });
   const data = readData();
   if (data.users.some(u => u.username.toLowerCase() === username.toLowerCase())) return res.status(409).json({ message: 'Username already taken.' });
-  const user = { id: crypto.randomUUID(), username, passwordHash: hashPassword(password), role: 'member',
+  const user = { id: crypto.randomUUID(), username, passwordHash: hashPassword(password), role: ADMIN_USERNAMES.includes(username.toLowerCase()) ? 'admin' : 'member',
     createdAt: new Date().toISOString(), profilePicture: defaultPicture(username), customBlooks: [] };
   data.users.push(user); writeData(data);
   const token = crypto.randomBytes(32).toString('hex'); sessions.set(token, user.id);
@@ -161,11 +172,12 @@ app.post('/api/settings/request', requireAuth, (req, res) => {
   res.status(201).json({ message: 'Request sent to the owner for approval.' });
 });
 
-app.get('/api/admin/users', requireAuth, requireOwner, (req, res) => {
+app.get('/api/admin/users', requireAuth, requireAdmin, (req, res) => {
   const data = readData();
-  res.json({ users: data.users.map(safeUser), requests: data.requests.filter(r => r.status === 'pending').map(({ payload, ...r }) => r) });
+  const requests = req.user.role === 'owner' ? data.requests.filter(r => r.status === 'pending').map(({ payload, ...r }) => r) : [];
+  res.json({ users: data.users.map(safeUser), requests, viewerRole: req.user.role });
 });
-app.post('/api/admin/reset-password', requireAuth, requireOwner, (req, res) => {
+app.post('/api/admin/reset-password', requireAuth, requireAdmin, (req, res) => {
   const username = cleanText(req.body.username, 20);
   const password = typeof req.body.password === 'string' ? req.body.password : '';
   if (password.length < 8 || password.length > 128) return res.status(400).json({ message: 'Password must be at least 8 characters.' });
@@ -201,7 +213,7 @@ app.post('/api/admin/reject-request', requireAuth, requireOwner, (req, res) => {
   item.status = 'rejected'; item.reviewedAt = new Date().toISOString(); delete item.payload; writeData(data);
   res.json({ message: 'Request rejected.' });
 });
-app.post('/api/admin/grant-blook', requireAuth, requireOwner, (req, res) => {
+app.post('/api/admin/grant-blook', requireAuth, requireAdmin, (req, res) => {
   const username = cleanText(req.body.username, 20);
   const name = cleanText(req.body.name, 50);
   const rarity = cleanText(req.body.rarity || 'custom', 20);
@@ -214,7 +226,7 @@ app.post('/api/admin/grant-blook', requireAuth, requireOwner, (req, res) => {
   target.customBlooks.push({ id: crypto.randomUUID(), name, rarity, imageUrl, grantedAt: new Date().toISOString() });
   writeData(data); res.json({ message: 'Custom Blook added to ' + target.username + '.' });
 });
-app.post('/api/admin/profile-picture', requireAuth, requireOwner, (req, res) => {
+app.post('/api/admin/profile-picture', requireAuth, requireAdmin, (req, res) => {
   const username = cleanText(req.body.username, 20);
   const picture = cleanText(req.body.picture, 40);
   const allowed = ['bird','pikachu','turkey-hat','shovel','donut','cookie','minti','alien','default'];
