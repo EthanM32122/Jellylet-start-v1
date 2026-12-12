@@ -101,8 +101,8 @@ if (OWNER_PASSWORD) {
       role: 'owner', createdAt: new Date().toISOString(), profilePicture: defaultPicture(OWNER_USERNAME), customBlooks: [] };
     initial.users.push(owner);
   } else {
+    // Preserve the existing owner's password so a deploy/restart cannot lock them out.
     owner.role = 'owner';
-    owner.passwordHash = hashPassword(OWNER_PASSWORD);
   }
   writeData(initial);
 } else {
