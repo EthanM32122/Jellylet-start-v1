@@ -83,6 +83,16 @@
         <a href="settings.html">Settings</a>
         <a href="index.html" class="logout" onclick="localStorage.removeItem('currentUser')">Logout</a>
       </nav>
+      <script>
+        fetch("/api/me", { credentials: "same-origin" }).then(r => r.ok ? r.json() : null).then(data => {
+          if (data && data.user && ["admin", "owner"].includes(data.user.role)) {
+            const link = document.createElement("a");
+            link.href = "admin.html";
+            link.textContent = "Admin Panel";
+            document.querySelector(".sidebar-nav").insertBefore(link, document.querySelector(".sidebar-nav .logout"));
+          }
+        }).catch(() => {});
+      </script>
     </aside>
 
     <main class="main">
@@ -422,16 +432,7 @@
         img.src = JELLY_LOGO;
       }
       pfp.appendChild(img);
-      // Load the account-wide profile picture preset selected by the owner.
-      fetch("/api/me", { credentials: "same-origin" }).then(r => r.ok ? r.json() : null).then(data => {
-        if (!data || !data.user) return;
-        const avatars = { bird: "🐦", pikachu: "⚡", "turkey-hat": "🦃", shovel: "🪏", donut: "🍩", cookie: "🍪", minti: "🍃", alien: "👽", default: "🙂" };
-        const avatar = document.createElement("span");
-        avatar.textContent = avatars[data.user.profilePicture] || avatars.default;
-        avatar.style.fontSize = "64px";
-        avatar.setAttribute("aria-label", data.user.profilePicture + " profile picture");
-        pfp.replaceChildren(avatar);
-      }).catch(() => {});
+      // New accounts keep the Jellylet logo until the player equips a Blook.
 
       const who = el("div", "who");
       const row = el("div", "who-row");
