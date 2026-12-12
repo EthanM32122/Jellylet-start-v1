@@ -13,6 +13,7 @@ Set these environment variables in your hosting provider:
 
 - `OWNER_USERNAME=Ethan32`
 - `OWNER_PASSWORD` to a strong, private password (at least 8 characters).
+- `ADMIN_USERNAMES=EthanM32` to give EthanM32 the Admin Panel. Add more usernames separated by commas if needed.
 
 The owner account is created automatically on the first server start. The configured owner password is reset to the environment value on each restart. Never put this password in source code or commit it to GitHub.
 
